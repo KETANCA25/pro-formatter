@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Pro Formatter Master</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+    :root{
+      --bg:#0d1117;
+      --surface:#161b27;
+      --card:#1c2233;
+      --card2:#212840;
+      --border:#2a3250;
+      --accent:#5b7fff;
+      --accent2:#8b5cf6;
+      --green:#22d47c;
+      --yellow:#f5a623;
+      --red:#ff5f6d;
+      --cyan:#22d4d4;
+      --text:#eef0f7;
+      --muted:#6472a0;
+      --radius:10px;
+    }
+
+    html,body{height:100%;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);font-size:13px;overflow-x:hidden}
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+    /* HEADER */
+    .header{
+      background:linear-gradient(135deg,#161b27 0%,#0d1117 100%);
+      border-bottom:1px solid var(--border);
+      padding:12px 14px 10px;
+      display:flex;align-items:center;gap:10px;
+      position:sticky;top:0;z-index:20;
+    }
+    .logo{
+      width:32px;height:32px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      border-radius:9px;display:flex;align-items:center;justify-content:center;
+      font-size:16px;flex-shrink:0;
+      box-shadow:0 4px 14px rgba(91,127,255,.4);
+    }
+    .header-text h1{font-size:13.5px;font-weight:700;letter-spacing:-.2px}
+    .header-text p{font-size:10.5px;color:var(--muted);margin-top:1px}
+    .hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+    .badge{
+      font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      color:#fff;padding:2px 7px;border-radius:99px;
+    }
+
+    /* CONTENT */
+    .content{padding:13px 13px 28px;display:flex;flex-direction:column;gap:12px}
+
+    /* MASTER BUTTON */
+    .btn-master{
+      width:100%;padding:14px;
+      background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);
+      border:none;border-radius:var(--radius);
+      color:#fff;font-family:'DM Sans',sans-serif;
+      font-size:14px;font-weight:700;letter-spacing:.1px;
+      cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;
+      transition:opacity .15s,transform .1s;
+      box-shadow:0 6px 22px rgba(91,127,255,.45);
+      position:relative;overflow:hidden;
+    }
+    .btn-master::before{
+      content:'';position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(255,255,255,.13) 0%,transparent 60%);
+    }
+    .btn-master:hover{opacity:.9;transform:translateY(-1px)}
+    .btn-master:active{transform:translateY(0)}
+    .btn-master:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+    /* SMART SCAN BUTTON */
+    .btn-scan{
+      width:100%;padding:11px;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      color:var(--text);font-family:'DM Sans',sans-serif;
+      font-size:12.5px;font-weight:600;
+      cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+      transition:background .15s,border-color .15s,transform .1s;
+    }
+    .btn-scan:hover{background:var(--card2);border-color:var(--cyan);transform:translateY(-1px)}
+    .btn-scan:active{transform:translateY(0)}
+    .btn-scan:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .scan-icon{color:var(--cyan);font-size:15px}
+
+    /* SECTION LABEL */
+    .section-label{
+      font-size:9.5px;font-weight:700;letter-spacing:1.2px;
+      text-transform:uppercase;color:var(--muted);
+      padding-bottom:6px;border-bottom:1px solid var(--border);
+    }
+
+    /* STRUCTURE PREVIEW */
+    .structure-card{
+      background:var(--card);border:1px solid var(--border);
+      border-radius:var(--radius);overflow:hidden;
+      display:none;
+    }
+    .structure-card.visible{display:block}
+    .structure-header{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:9px 12px;border-bottom:1px solid var(--border);
+    }
+    .structure-title{font-size:11px;font-weight:700;color:var(--text)}
+    .structure-sub{font-size:10px;color:var(--muted)}
+    .structure-body{padding:10px 12px;max-height:180px;overflow-y:auto}
+    .struct-item{
+      display:flex;align-items:flex-start;gap:6px;
+      padding:3px 0;font-size:11px;line-height:1.35;
+    }
+    .struct-bullet{flex-shrink:0;margin-top:1px;font-size:10px}
+    .struct-h1  {color:var(--accent);  font-weight:700;padding-left:0}
+    .struct-h2  {color:var(--cyan);    font-weight:600;padding-left:10px}
+    .struct-h3  {color:var(--yellow);  font-weight:500;padding-left:20px}
+    .struct-body{color:var(--muted);   padding-left:28px}
+    .struct-list{color:var(--green);   padding-left:28px;font-style:italic}
+    .struct-more{color:var(--muted);font-size:10px;padding:4px 0 0 28px;font-style:italic}
+
+    /* TOOLS GRID */
+    .tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .tool-btn{
+      background:var(--card);border:1px solid var(--border);
+      border-radius:var(--radius);padding:10px 9px 9px;
+      cursor:pointer;text-align:left;
+      transition:background .15s,border-color .15s,transform .1s;
+      display:flex;flex-direction:column;gap:4px;
+    }
+    .tool-btn:hover{background:var(--card2);border-color:var(--accent);transform:translateY(-1px)}
+    .tool-btn:active{transform:translateY(0)}
+    .tool-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+    .tool-icon{font-size:16px;line-height:1}
+    .tool-name{font-size:11.5px;font-weight:700;color:var(--text)}
+    .tool-desc{font-size:9.5px;color:var(--muted);line-height:1.3}
+
+    /* PROGRESS */
+    .progress-wrap{
+      display:none;background:var(--card);
+      border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;
+    }
+    .progress-wrap.active{display:block}
+    .progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+    .progress-label{font-size:11.5px;font-weight:700;color:var(--text)}
+    .progress-pct{font-size:11px;font-family:'DM Mono',monospace;color:var(--accent)}
+    .progress-bar{height:5px;border-radius:99px;background:var(--border);overflow:hidden}
+    .progress-fill{
+      height:100%;width:0%;
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      border-radius:99px;transition:width .4s ease;
+    }
+    .progress-step{font-size:10px;color:var(--muted);margin-top:5px}
+
+    /* SETTINGS */
+    .settings-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+    .settings-toggle{
+      width:100%;padding:10px 12px;background:none;border:none;cursor:pointer;
+      display:flex;align-items:center;justify-content:space-between;
+      font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:700;color:var(--text);
+    }
+    .chevron{transition:transform .2s;font-size:10px;color:var(--muted)}
+    .settings-toggle.open .chevron{transform:rotate(180deg)}
+    .settings-body{display:none;padding:0 12px 12px;border-top:1px solid var(--border)}
+    .settings-body.open{display:block}
+    .setting-row{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:8px 0;border-bottom:1px solid var(--border);
+    }
+    .setting-row:last-child{border-bottom:none}
+    .setting-label{font-size:11.5px;color:var(--text);font-weight:500}
+    .setting-sub{font-size:9.5px;color:var(--muted);margin-top:1px}
+    select.setting-select{
+      background:var(--surface);border:1px solid var(--border);border-radius:6px;
+      color:var(--text);font-family:'DM Mono',monospace;font-size:11px;padding:4px 6px;cursor:pointer;
+    }
+    .toggle-switch{position:relative;width:34px;height:19px}
+    .toggle-switch input{opacity:0;width:0;height:0}
+    .toggle-slider{
+      position:absolute;inset:0;background:var(--border);border-radius:19px;cursor:pointer;transition:background .2s;
+    }
+    .toggle-slider::before{
+      content:'';position:absolute;height:13px;width:13px;left:3px;top:3px;
+      background:white;border-radius:50%;transition:transform .2s;
+    }
+    input:checked+.toggle-slider{background:var(--accent)}
+    input:checked+.toggle-slider::before{transform:translateX(15px)}
+
+    /* STATS */
+    .stat-row{display:flex;gap:6px}
+    .stat-pill{
+      flex:1;background:var(--card);border:1px solid var(--border);
+      border-radius:8px;padding:8px 6px;text-align:center;
+    }
+    .stat-num{font-size:17px;font-weight:700;font-family:'DM Mono',monospace;color:var(--accent);line-height:1}
+    .stat-lbl{font-size:9px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+
+    /* NUMBERING STYLE PICKER */
+    .num-picker{display:flex;gap:6px}
+    .num-opt{
+      flex:1;background:var(--card);border:1px solid var(--border);
+      border-radius:8px;padding:7px 4px;cursor:pointer;text-align:center;
+      transition:background .15s,border-color .15s;
+    }
+    .num-opt:hover{background:var(--card2);border-color:var(--accent)}
+    .num-opt.active{border-color:var(--accent);background:rgba(91,127,255,.15)}
+    .num-opt-icon{font-size:13px;font-family:'DM Mono',monospace;color:var(--text);font-weight:700;line-height:1}
+    .num-opt-lbl{font-size:9px;color:var(--muted);margin-top:3px}
+
+    /* SPINNER */
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .spinner{
+      width:14px;height:14px;
+      border:2px solid rgba(255,255,255,.25);border-top-color:white;
+      border-radius:50%;animation:spin .6s linear infinite;display:none;
+    }
+    .spinner.active{display:block}
+
+    /* TOAST */
+    .toast{
+      position:fixed;bottom:14px;left:12px;right:12px;
+      background:var(--card);border:1px solid var(--border);
+      border-radius:var(--radius);padding:10px 12px;
+      display:flex;align-items:center;gap:8px;
+      font-size:12px;font-weight:500;
+      transform:translateY(80px);opacity:0;
+      transition:transform .3s ease,opacity .3s ease;
+      z-index:100;box-shadow:0 8px 30px rgba(0,0,0,.6);
+    }
+    .toast.show{transform:translateY(0);opacity:1}
+    .toast.success{border-color:var(--green)}
+    .toast.error  {border-color:var(--red)}
+    .toast.info   {border-color:var(--cyan)}
+
+    /* PULSE ANIMATION */
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+    .scanning{animation:pulse .8s ease-in-out infinite}
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">✦</div>
+  <div class="header-text">
+    <h1>Pro Formatter</h1>
+    <p>Master document engine</p>
+  </div>
+  <div class="hdr-right">
+    <span class="badge">v2 Master</span>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- STATS -->
+  <div class="stat-row" id="statRow" style="display:none">
+    <div class="stat-pill"><div class="stat-num" id="statParas">—</div><div class="stat-lbl">Paragraphs</div></div>
+    <div class="stat-pill"><div class="stat-num" id="statH">—</div><div class="stat-lbl">Headings</div></div>
+    <div class="stat-pill"><div class="stat-num" id="statLists">—</div><div class="stat-lbl">Lists</div></div>
+    <div class="stat-pill"><div class="stat-num" id="statTables">—</div><div class="stat-lbl">Tables</div></div>
+  </div>
+
+  <!-- SCAN BUTTON -->
+  <button class="btn-scan" id="btnScan">
+    <span class="scan-icon">⬡</span>
+    Smart Scan Document
+    <div class="spinner" id="scanSpinner"></div>
+  </button>
+
+  <!-- STRUCTURE PREVIEW -->
+  <div class="structure-card" id="structureCard">
+    <div class="structure-header">
+      <div>
+        <div class="structure-title">Document Structure Detected</div>
+        <div class="structure-sub" id="structureSub">—</div>
+      </div>
+    </div>
+    <div class="structure-body" id="structureBody"></div>
+  </div>
+
+  <!-- NUMBERING STYLE -->
+  <div class="section-label">Numbering Style</div>
+  <div class="num-picker">
+    <div class="num-opt active" id="numLegal" onclick="setNumStyle('legal')">
+      <div class="num-opt-icon">1.1.1</div>
+      <div class="num-opt-lbl">Legal</div>
+    </div>
+    <div class="num-opt" id="numOutline" onclick="setNumStyle('outline')">
+      <div class="num-opt-icon">I.A.1</div>
+      <div class="num-opt-lbl">Outline</div>
+    </div>
+    <div class="num-opt" id="numSimple" onclick="setNumStyle('simple')">
+      <div class="num-opt-icon">1. a)</div>
+      <div class="num-opt-lbl">Simple</div>
+    </div>
+    <div class="num-opt" id="numBullet" onclick="setNumStyle('bullet')">
+      <div class="num-opt-icon">● ○ –</div>
+      <div class="num-opt-lbl">Bullets</div>
+    </div>
+  </div>
+
+  <!-- MASTER FORMAT BUTTON -->
+  <button class="btn-master" id="btnMaster">
+    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+    </svg>
+    Master Format Entire Document
+    <div class="spinner" id="mainSpinner"></div>
+  </button>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-top">
+      <span class="progress-label" id="progressLabel">Formatting…</span>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-step" id="progressStep">Starting…</div>
+  </div>
+
+  <!-- INDIVIDUAL TOOLS -->
+  <div class="section-label">Individual Tools</div>
+  <div class="tools-grid">
+    <button class="tool-btn" onclick="runTool('structure')">
+      <div class="tool-icon">🧠</div>
+      <div class="tool-name">Auto Structure</div>
+      <div class="tool-desc">Smart heading + number hierarchy</div>
+    </button>
+    <button class="tool-btn" onclick="runTool('justify')">
+      <div class="tool-icon">⬛</div>
+      <div class="tool-name">Justify Text</div>
+      <div class="tool-desc">Full justify all body text</div>
+    </button>
+    <button class="tool-btn" onclick="runTool('font')">
+      <div class="tool-icon">𝐓</div>
+      <div class="tool-name">Set Font</div>
+      <div class="tool-desc">Apply font & size doc-wide</div>
+    </button>
+    <button class="tool-btn" onclick="runTool('spacing')">
+      <div class="tool-icon">↕</div>
+      <div class="tool-name">Line Spacing</div>
+      <div class="tool-desc">1.5 lines, 6pt after para</div>
+    </button>
+    <button class="tool-btn" onclick="runTool('headings')">
+      <div class="tool-icon">H₁</div>
+      <div class="tool-name">Headings</div>
+      <div class="tool-desc">Format H1→H3 hierarchy</div>
+    </button>
+    <button class="tool-btn" onclick="runTool('lists')">
+      <div class="tool-icon">≡</div>
+      <div class="tool-name">Fix Lists</div>
+      <div class="tool-desc">Multi-level bullet & number</div>
+    </button>
+    <button class="tool-btn" onclick="runTool('tables')">
+      <div class="tool-icon">⊞</div>
+      <div class="tool-name">Tables</div>
+      <div class="tool-desc">Borders, padding, header row</div>
+    </button>
+    <button class="tool-btn" onclick="runTool('margins')">
+      <div class="tool-icon">⬜</div>
+      <div class="tool-name">Margins</div>
+      <div class="tool-desc">Professional page margins</div>
+    </button>
+    <button class="tool-btn" onclick="runTool('pagenumbers')">
+      <div class="tool-icon">📄</div>
+      <div class="tool-name">Page Numbers</div>
+      <div class="tool-desc">Page X of Y in footer</div>
+    </button>
+    <button class="tool-btn" onclick="runTool('selection')">
+      <div class="tool-icon">▣</div>
+      <div class="tool-name">Selection Only</div>
+      <div class="tool-desc">Format highlighted text</div>
+    </button>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="section-label">Settings</div>
+  <div class="settings-card">
+    <button class="settings-toggle" id="settingsToggle" onclick="toggleSettings()">
+      <span>Formatting Preferences</span>
+      <span class="chevron">▼</span>
+    </button>
+    <div class="settings-body" id="settingsBody">
+
+      <div class="setting-row">
+        <div><div class="setting-label">Body Font</div></div>
+        <select class="setting-select" id="fontSetting">
+          <option value="Times New Roman" selected>Times New Roman</option>
+          <option value="Calibri">Calibri</option>
+          <option value="Garamond">Garamond</option>
+          <option value="Georgia">Georgia</option>
+          <option value="Arial">Arial</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div><div class="setting-label">Font Size</div></div>
+        <select class="setting-select" id="fontSizeSetting">
+          <option value="11">11pt</option>
+          <option value="12" selected>12pt</option>
+          <option value="13">13pt</option>
+          <option value="14">14pt</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div><div class="setting-label">Line Spacing</div></div>
+        <select class="setting-select" id="spacingSetting">
+          <option value="1.0">Single (1.0)</option>
+          <option value="1.15">1.15</option>
+          <option value="1.5" selected>1.5 (default)</option>
+          <option value="2.0">Double (2.0)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div><div class="setting-label">Margin Style</div></div>
+        <select class="setting-select" id="marginSetting">
+          <option value="normal">Normal (1")</option>
+          <option value="legal" selected>Legal (1.25" left)</option>
+          <option value="wide">Wide (1.5" sides)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div><div class="setting-label">H1 Numbering</div><div class="setting-sub">Top-level heading format</div></div>
+        <select class="setting-select" id="h1Style">
+          <option value="none">No number</option>
+          <option value="num" selected>1. 2. 3.</option>
+          <option value="roman">I. II. III.</option>
+          <option value="alpha">A. B. C.</option>
+          <option value="caps">ARTICLE 1</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div><div class="setting-label">Auto-detect Lists</div><div class="setting-sub">Find hidden list paras</div></div>
+        <label class="toggle-switch"><input type="checkbox" id="autoDetectLists" checked><span class="toggle-slider"></span></label>
+      </div>
+
+      <div class="setting-row">
+        <div><div class="setting-label">Number Sub-Headings</div></div>
+        <label class="toggle-switch"><input type="checkbox" id="numberSubheads" checked><span class="toggle-slider"></span></label>
+      </div>
+
+      <div class="setting-row">
+        <div><div class="setting-label">Format Tables</div></div>
+        <label class="toggle-switch"><input type="checkbox" id="formatTables" checked><span class="toggle-slider"></span></label>
+      </div>
+
+      <div class="setting-row">
+        <div><div class="setting-label">Remove Extra Blank Lines</div></div>
+        <label class="toggle-switch"><input type="checkbox" id="removeBlankLines" checked><span class="toggle-slider"></span></label>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toastIcon">✓</span>
+  <span id="toastMsg">Done!</span>
+</div>
+
+<script src="taskpane.js"></script>
+</body>
+</html>
